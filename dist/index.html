@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101614">
+  <meta name="description" content="查询宝可梦图鉴，计算个体值、努力值、性格、道具和异常状态对能力值的影响。">
+  <title>宝可梦能力值计算器</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./pokedex.js"></script>
+  <script defer src="./calculator.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell topbar">
+      <a class="brand" href="#/pokemon/1"><span class="brand-mark" aria-hidden="true"><i class="ball"></i></span><span>宝可梦<span class="brand-accent">能力值</span></span></a>
+      <div class="rules-tag"><span></span>第九世代能力值规则</div>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="intro">
+      <div>
+        <h1>宝可梦能力值计算器</h1>
+        <p>查询种族值，调整培养方案与对战条件。</p>
+      </div>
+      <div class="finder">
+        <label class="visually-hidden" for="search">搜索宝可梦</label>
+        <div class="search-box">
+          <i class="search-icon" aria-hidden="true"></i>
+          <input id="search" type="search" placeholder="搜索名称或图鉴编号" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="matches" aria-autocomplete="list">
+          <kbd aria-hidden="true">/</kbd>
+        </div>
+        <div class="matches" id="matches" role="listbox" aria-label="宝可梦搜索结果" hidden></div>
+        <div class="shortcuts" aria-label="常用宝可梦">
+          <span>快速选择</span>
+          <a href="#/pokemon/1">妙蛙种子</a>
+          <a href="#/pokemon/25">皮卡丘</a>
+          <a href="#/pokemon/68">怪力</a>
+          <a href="#/pokemon/133">伊布</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="notice" id="route-notice" role="status" hidden></div>
+    <div class="workspace" id="workspace" hidden>
+      <aside class="profile card" aria-label="宝可梦图鉴">
+        <div class="profile-top">
+          <div class="profile-index"><span>全国图鉴</span><b id="dex-number"></b></div>
+          <div class="image-stage">
+            <span class="image-backdrop" aria-hidden="true"></span>
+            <img id="artwork" alt="" width="215" height="215" hidden>
+            <span id="artwork-fallback" class="artwork-fallback" hidden aria-hidden="true"><i class="ball"></i></span>
+          </div>
+          <div class="profile-name">
+            <h2 id="pokemon-name"></h2>
+            <p id="pokemon-english"></p>
+            <div id="types" class="types"></div>
+          </div>
+        </div>
+        <div class="profile-body">
+          <div class="measurements">
+            <div><span>身高</span><b id="height"></b></div>
+            <div><span>体重</span><b id="weight"></b></div>
+          </div>
+          <div class="profile-detail"><span>特性</span><div id="ability-list"></div></div>
+          <div class="profile-detail" id="evolution-row"><span>进化</span><div id="evolution"></div></div>
+          <div class="profile-detail" id="form-row" hidden><label for="forms">形态</label><select id="forms"></select></div>
+          <div class="base-heading"><h3>种族值</h3><span>总和 <b id="base-total"></b></span></div>
+          <div class="base-stats" id="base-stats"></div>
+        </div>
+      </aside>
+
+      <div class="calculator">
+        <section class="card panel" aria-labelledby="training-title">
+          <div class="panel-heading">
+            <span class="section-icon sliders" aria-hidden="true"><i></i><i></i><i></i></span>
+            <div><h2 id="training-title">能力值计算</h2><p>调整等级、性格、个体值与努力值。</p></div>
+            <button id="reset" class="quiet-button" type="button">重置</button>
+          </div>
+          <div class="training-controls">
+            <div class="control"><label for="level">等级</label><div class="level-input"><span aria-hidden="true">Lv.</span><input id="level" type="number" min="1" max="100" step="1" value="50"></div></div>
+            <div class="control"><label for="nature">性格</label><select id="nature"></select></div>
+          </div>
+          <div class="stat-table-wrap">
+            <table class="stat-table">
+              <thead><tr><th scope="col">项目</th><th scope="col">种族值</th><th scope="col">个体值</th><th scope="col">努力值</th><th scope="col">能力值</th><th scope="col">对战值</th></tr></thead>
+              <tbody id="stat-rows"></tbody>
+            </table>
+          </div>
+          <div class="ev-footer">
+            <div class="ev-caption"><span>努力值总计</span><strong id="ev-total">0 <small>/ 510</small></strong></div>
+            <progress id="ev-progress" max="510" value="0" aria-label="努力值总计"></progress>
+            <span id="ev-message" role="status">单项上限 252</span>
+          </div>
+        </section>
+
+        <section class="card panel battle-panel" aria-labelledby="battle-title">
+          <div class="panel-heading">
+            <span class="section-icon bolt" aria-hidden="true"><i></i></span>
+            <div><h2 id="battle-title">对战修正</h2><p>选择特性、携带道具和异常状态。</p></div>
+          </div>
+          <div class="battle-controls">
+            <div class="control"><label for="ability">特性</label><select id="ability"></select></div>
+            <div class="control"><label for="item">携带道具</label><select id="item"></select></div>
+            <div class="control"><label for="status">异常状态</label><select id="status"></select></div>
+          </div>
+          <div class="effect-summary" id="effect-summary" role="status"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="shell footer">
+    <span>宝可梦粉丝工具</span>
+    <div><a href="https://github.com/PokeAPI/pokeapi/tree/master/data/v2/csv">图鉴数据</a><a href="https://github.com/smogon/damage-calc">计算资料</a></div>
+  </footer>
+  <noscript><p class="shell">请启用 JavaScript 以查询图鉴和计算能力值。</p></noscript>
+</body>
+</html>

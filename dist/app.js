@@ -1,0 +1,332 @@
+(() => {
+  const { stats, natures, statuses, items, calculateStats, calculateBattle } = globalThis.StatCalculator;
+  const pokemon = globalThis.POKEDEX;
+  const byId = new Map(pokemon.map(mon => [mon.id, mon]));
+  const forms = Object.groupBy(pokemon, mon => mon.dex);
+  const $ = id => document.getElementById(id);
+  const search = $('search');
+  const matches = $('matches');
+  const level = $('level');
+  const nature = $('nature');
+  const ability = $('ability');
+  const item = $('item');
+  const status = $('status');
+  let current;
+  let results = [];
+  let activeMatch = -1;
+
+  const types = [
+    [], ['一般', '#aeb7a4'], ['格斗', '#ef8f83'], ['飞行', '#aab6fb'], ['毒', '#ce98e7'],
+    ['地面', '#e2b27a'], ['岩石', '#d2c28c'], ['虫', '#b0cb6f'], ['幽灵', '#a7a0dc'],
+    ['钢', '#adc2ca'], ['火', '#f7a268'], ['水', '#89b7f0'], ['草', '#87d99d'],
+    ['电', '#eed368'], ['超能力', '#f299a7'], ['冰', '#a9e6eb'], ['龙', '#a2a4fa'],
+    ['恶', '#b5a3a2'], ['妖精', '#eeb5d8'],
+  ];
+  const statNames = Object.fromEntries(stats.map(([key, label]) => [key, label]));
+
+  function node(tag, className, content) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (content != null) element.textContent = content;
+    return element;
+  }
+
+  function option(value, name) {
+    return new Option(name, value);
+  }
+
+  function dexNumber(id) {
+    return '#' + String(id).padStart(4, '0');
+  }
+
+  function route(id) {
+    return '#/pokemon/' + id;
+  }
+
+  function addStatInput(row, label, suffix, max, value) {
+    const input = node('input', 'stat-input');
+    input.type = 'number';
+    input.inputMode = 'numeric';
+    input.min = '0';
+    input.max = String(max);
+    input.step = '1';
+    input.value = String(value);
+    input.setAttribute('aria-label', label + suffix);
+    input.addEventListener('input', calculate);
+    row.insertCell().append(input);
+    return input;
+  }
+
+  const rows = stats.map(([key, label]) => {
+    const row = $('stat-rows').insertRow();
+    const title = node('th', '', label);
+    title.scope = 'row';
+    const indicator = node('span', 'nature-indicator');
+    title.append(indicator);
+    row.append(title);
+    const base = row.insertCell();
+    base.className = 'stat-base';
+    const iv = addStatInput(row, label, '个体值', 31, 31);
+    const ev = addStatInput(row, label, '努力值', 252, 0);
+    const profile = row.insertCell();
+    profile.className = 'profile-value';
+    const battle = row.insertCell();
+    battle.className = 'battle-value';
+    return { key, indicator, base, iv, ev, profile, battle };
+  });
+
+  nature.append(...natures.map(([name, plus, minus], index) => option(
+    index, plus ? name + '（↑ ' + statNames[plus] + ' · ↓ ' + statNames[minus] + '）' : name + '（无修正）'
+  )));
+  const itemGroups = { standard: node('optgroup'), legacy: node('optgroup') };
+  itemGroups.standard.label = '常用道具';
+  itemGroups.legacy.label = '往作道具';
+  item.append(option('none', items.none.name), itemGroups.standard, itemGroups.legacy);
+  for (const [id, info] of Object.entries(items)) {
+    if (id === 'none') continue;
+    itemGroups[info.legacy ? 'legacy' : 'standard'].append(option(id, info.name));
+  }
+  status.append(...Object.entries(statuses).map(([id, name]) => option(id, name)));
+  level.addEventListener('input', calculate);
+  [nature, ability, item, status].forEach(control => control.addEventListener('change', calculate));
+  $('forms').addEventListener('change', event => { window.location.hash = route(event.target.value); });
+  $('reset').addEventListener('click', () => {
+    level.value = '50';
+    nature.value = '0';
+    ability.selectedIndex = current.abilities.length ? 1 : 0;
+    item.value = 'none';
+    status.value = 'none';
+    rows.forEach(row => { row.iv.value = '31'; row.ev.value = '0'; });
+    calculate();
+  });
+
+  function readNumber(input) {
+    const value = input.valueAsNumber;
+    const valid = Number.isInteger(value) && value >= Number(input.min) && value <= Number(input.max);
+    input.setAttribute('aria-invalid', String(!valid));
+    return valid ? value : null;
+  }
+
+  function calculate() {
+    if (!current) return;
+    const currentLevel = readNumber(level);
+    const ivs = rows.map(row => readNumber(row.iv));
+    const evs = rows.map(row => readNumber(row.ev));
+    const evTotal = evs.reduce((total, value) => total + (value ?? 0), 0);
+    const [, plus, minus] = natures[nature.selectedIndex];
+    const error = currentLevel === null ? '请输入 1–100 的整数等级'
+      : ivs.includes(null) ? '个体值范围为 0–31'
+      : evs.includes(null) ? '单项努力值范围为 0–252'
+      : evTotal > 510 ? '总努力值超出 ' + (evTotal - 510) + ' 点'
+      : '';
+    $('ev-total').replaceChildren(evs.includes(null) ? '— ' : evTotal + ' ', node('small', '', '/ 510'));
+    $('ev-progress').value = Math.min(evTotal, 510);
+    $('ev-total').closest('.ev-footer').classList.toggle('invalid', Boolean(error));
+    $('ev-message').textContent = error || '单项上限 252';
+
+    const values = error ? null : calculateStats(current.stats, ivs, evs, currentLevel, natures[nature.selectedIndex]);
+    const battle = values ? calculateBattle(current, values, ability.value, item.value, status.value) : null;
+    rows.forEach((row, index) => {
+      row.indicator.textContent = row.key === plus ? '↑' : row.key === minus ? '↓' : '';
+      row.indicator.classList.toggle('down', row.key === minus);
+      row.profile.textContent = values?.[index] ?? '—';
+      row.battle.textContent = battle?.adjusted[index] ?? '—';
+      const delta = battle ? battle.adjusted[index] - values[index] : 0;
+      row.battle.classList.toggle('down', delta < 0);
+      if (delta) row.battle.append(node('small', '', delta > 0 ? '+' + delta : '−' + Math.abs(delta)));
+    });
+    $('effect-summary').replaceChildren(...(battle?.notes ?? ['修正输入后将重新计算对战值。']).map(note => node('p', '', note)));
+  }
+
+  function renderArtwork(mon) {
+    const image = $('artwork');
+    const fallback = $('artwork-fallback');
+    const base = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/';
+    const sources = [
+      base + 'other/official-artwork/' + mon.id + '.png',
+      base + mon.id + '.png',
+      base + 'other/official-artwork/' + mon.dex + '.png',
+    ];
+    let index = 0;
+    image.hidden = true;
+    fallback.hidden = false;
+    image.alt = mon.name;
+    image.onload = () => { image.hidden = false; fallback.hidden = true; };
+    image.onerror = () => {
+      index += 1;
+      if (index < sources.length) image.src = sources[index];
+    };
+    image.src = sources[0];
+  }
+
+  function renderProfile(mon) {
+    const previousAbility = current?.dex === mon.dex ? ability.value : '';
+    current = mon;
+    $('workspace').hidden = false;
+    document.title = mon.name + '｜宝可梦能力值计算器';
+    $('dex-number').textContent = dexNumber(mon.dex);
+    $('pokemon-name').textContent = mon.name;
+    $('pokemon-english').textContent = mon.en;
+    $('height').textContent = mon.h ? mon.h / 10 + ' m' : '—';
+    $('weight').textContent = mon.w ? mon.w / 10 + ' kg' : '—';
+    $('types').replaceChildren(...mon.types.map(id => {
+      const badge = node('span', 'type', types[id][0]);
+      badge.style.setProperty('--type', types[id][1]);
+      return badge;
+    }));
+    document.querySelector('.profile-top').style.setProperty('--type-color', types[mon.types[0]][1]);
+    renderArtwork(mon);
+
+    $('ability-list').replaceChildren(...(mon.abilities.length ? mon.abilities.map(([, name, hidden]) => {
+      const entry = node('span', '', name);
+      if (hidden) entry.append(node('small', '', '隐藏'));
+      return entry;
+    }) : ['—']));
+    ability.replaceChildren(option('', '不应用特性'), ...mon.abilities.map(([id, name, hidden]) => option(id, name + (hidden ? '（隐藏）' : ''))));
+    ability.selectedIndex = mon.abilities.length ? 1 : 0;
+    if (previousAbility && mon.abilities.some(([id]) => id === previousAbility)) ability.value = previousAbility;
+
+    const relatives = [mon.prev, mon.dex, ...mon.next].filter(id => byId.has(id));
+    $('evolution-row').hidden = relatives.length < 2;
+    $('evolution').replaceChildren(...relatives.map(id => {
+      const link = node('a', '', byId.get(id).name);
+      link.href = route(id);
+      if (id === mon.dex) link.setAttribute('aria-current', 'page');
+      return link;
+    }));
+    $('form-row').hidden = forms[mon.dex].length < 2;
+    $('forms').replaceChildren(...forms[mon.dex].map(form => option(form.id, form.form || form.name)));
+    $('forms').value = String(mon.id);
+    $('base-total').textContent = mon.stats.reduce((sum, value) => sum + value, 0);
+    $('base-stats').replaceChildren(...stats.map(([, label, color], index) => {
+      const line = node('div', 'base-line');
+      const bar = node('div', 'bar');
+      bar.setAttribute('aria-hidden', 'true');
+      const fill = node('i');
+      fill.style.width = Math.min(100, mon.stats[index] / 180 * 100) + '%';
+      fill.style.backgroundColor = color;
+      bar.append(fill);
+      line.append(node('span', '', label), node('b', '', mon.stats[index]), bar);
+      rows[index].base.textContent = mon.stats[index];
+      return line;
+    }));
+    document.querySelectorAll('.shortcuts a').forEach(link => {
+      if (link.hash === route(mon.id)) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+    calculate();
+  }
+
+  function showRoute() {
+    if (!window.location.hash) history.replaceState(null, '', route(1));
+    const id = Number(window.location.hash.match(/^#\/pokemon\/(\d+)$/)?.[1]);
+    const mon = byId.get(id);
+    $('route-notice').hidden = Boolean(mon);
+    $('route-notice').textContent = mon ? '' : '图鉴编号或形态不存在，请搜索其他宝可梦。';
+    search.value = '';
+    closeResults();
+    if (!mon) {
+      current = undefined;
+      $('workspace').hidden = true;
+      document.title = '宝可梦能力值计算器';
+      return;
+    }
+    renderProfile(mon);
+  }
+
+  function normalize(value) {
+    return value.trim().toLowerCase().normalize('NFKC').replace(/[\s.·_'-]/g, '');
+  }
+  const searchIndex = pokemon.map(mon => ({
+    mon,
+    names: [mon.name, mon.zhHant, mon.en, mon.slug].filter(Boolean).map(normalize),
+  }));
+
+  function findMatches() {
+    const query = normalize(search.value);
+    if (!query) { closeResults(); return; }
+    const number = query.match(/^#?(\d+)$/)?.[1];
+    if (number) {
+      const id = Number(number);
+      results = forms[id] ?? (byId.has(id) ? [byId.get(id)] : []);
+    } else {
+      results = searchIndex
+        .map(({ mon, names }) => {
+          const rank = names.includes(query) ? 0 : names.some(name => name.startsWith(query)) ? 1
+            : names.some(name => name.includes(query)) ? 2 : 3;
+          return { mon, rank };
+        })
+        .filter(result => result.rank < 3)
+        .sort((a, b) => a.rank - b.rank || Number(b.mon.default) - Number(a.mon.default))
+        .map(result => result.mon);
+    }
+    results = results.slice(0, 12);
+    matches.replaceChildren(...(results.length ? results.map((mon, index) => {
+      const choice = node('div', 'match');
+      choice.id = 'match-' + index;
+      choice.setAttribute('role', 'option');
+      choice.setAttribute('aria-selected', 'false');
+      choice.append(node('span', '', dexNumber(mon.dex)), node('strong', '', mon.name), node('small', '', mon.en));
+      choice.addEventListener('mousedown', event => event.preventDefault());
+      choice.addEventListener('click', () => choose(index));
+      return choice;
+    }) : [node('div', 'search-empty', '没有找到匹配的宝可梦。')]));
+    matches.hidden = false;
+    search.setAttribute('aria-expanded', 'true');
+    selectMatch(-1);
+  }
+
+  function selectMatch(index) {
+    if (activeMatch >= 0) matches.children[activeMatch]?.setAttribute('aria-selected', 'false');
+    activeMatch = index;
+    const choice = index >= 0 ? matches.children[index] : null;
+    if (choice) {
+      choice.setAttribute('aria-selected', 'true');
+      search.setAttribute('aria-activedescendant', choice.id);
+      choice.scrollIntoView({ block: 'nearest' });
+    } else {
+      search.removeAttribute('aria-activedescendant');
+    }
+  }
+
+  function closeResults() {
+    selectMatch(-1);
+    results = [];
+    matches.hidden = true;
+    search.setAttribute('aria-expanded', 'false');
+  }
+
+  function choose(index) {
+    const mon = results[index];
+    if (!mon) return;
+    search.value = '';
+    closeResults();
+    if (window.location.hash !== route(mon.id)) window.location.hash = route(mon.id);
+  }
+
+  search.addEventListener('input', findMatches);
+  search.addEventListener('focus', findMatches);
+  search.addEventListener('blur', closeResults);
+  search.addEventListener('keydown', event => {
+    if (event.isComposing) return;
+    if (event.key === 'Escape') { closeResults(); return; }
+    if (!results.length) return;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const offset = event.key === 'ArrowDown' ? 1 : -1;
+      selectMatch(activeMatch === -1 && offset < 0 ? results.length - 1 : (activeMatch + offset + results.length) % results.length);
+    }
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      choose(Math.max(0, activeMatch));
+    }
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !event.target.closest('input,select,textarea,[contenteditable]')) {
+      event.preventDefault();
+      search.focus();
+    }
+  });
+  window.addEventListener('hashchange', showRoute);
+  showRoute();
+})();
