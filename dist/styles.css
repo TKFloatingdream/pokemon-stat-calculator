@@ -147,9 +147,13 @@ select { width: 100%; appearance: none; padding: 6px 25px 6px 10px; font-size: .
 .ev-footer progress::-webkit-progress-bar { background: #ebe6e2; }
 .ev-footer progress::-webkit-progress-value { border-radius: 999px; background: var(--accent-fill); }
 .ev-footer.invalid strong, .ev-footer.invalid #ev-message { color: var(--accent); }
-.battle-value-help { grid-column: 1 / -1; line-height: 1.5; }
-.battle-value-help summary { width: fit-content; color: var(--blue); }
-.battle-value-help p { max-width: 56ch; margin-top: 5px; }
+.result-guide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 12px 0 0; font-size: .875rem; line-height: 1.55; }
+.result-guide > div { padding: 8px 10px; border-radius: 7px; }
+.result-guide dt { font-weight: 700; }
+.result-guide dd { margin: 2px 0 0; color: var(--ink); }
+.result-guide dd + dd { margin-top: 4px; }
+.result-guide-panel { background: var(--blue-wash); color: var(--blue); }
+.result-guide-battle { background: var(--red-wash); color: var(--accent); }
 .effect-summary { min-height: 42px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--wash); color: #554f52; font-size: .875rem; line-height: 1.55; }
 .effect-summary p + p { margin-top: 3px; }
 
@@ -264,6 +268,10 @@ select { width: 100%; appearance: none; padding: 6px 25px 6px 10px; font-size: .
   .intro { grid-template-columns: 1fr; align-items: start; gap: 15px; padding-block: 24px 18px; }
   .workspace { grid-template-columns: 1fr; grid-template-areas: "calculator" "profile"; }
   .profile-top { grid-template-columns: minmax(0, 1fr) minmax(96px, 49%); }
+}
+
+@media (max-width: 600px) {
+  .result-guide { grid-template-columns: 1fr; gap: 6px; }
 }
 
 @media (max-width: 480px) {

@@ -66,18 +66,33 @@
           </div>
           <div class="stat-table-wrap">
             <table class="stat-table">
-              <thead><tr><th scope="col">能力</th><th scope="col">种族值</th><th scope="col">个体值</th><th scope="col">努力值</th><th scope="col">面板<span class="result-heading-ending">能力值</span></th><th scope="col">对战<span class="result-heading-ending">能力值</span></th></tr></thead>
+              <thead>
+                <tr>
+                  <th scope="col">能力</th><th scope="col">种族值</th><th scope="col">个体值</th><th scope="col">努力值</th>
+                  <th scope="col" aria-describedby="panel-stat-description">面板<span class="result-heading-ending">能力值</span></th>
+                  <th scope="col" aria-describedby="battle-stat-description">对战<span class="result-heading-ending">能力值</span></th>
+                </tr>
+              </thead>
               <tbody id="stat-rows"></tbody>
             </table>
           </div>
-          <div class="ev-footer">
-            <div class="ev-caption"><span>努力值总计</span><strong id="ev-total">0 <small>/ 510</small></strong></div>
-            <progress id="ev-progress" max="510" value="0" aria-label="努力值总计"></progress>
-            <span id="ev-message" role="status">单项上限 252</span>
-            <details class="battle-value-help">
-              <summary>对战能力值是什么意思？</summary>
-              <p>面板能力值由种族值、等级、性格、个体值和努力值算出。对战能力值是在面板数值上应用本站支持的道具、特性和异常状态后得到的数值。例如面板攻击为 200，讲究头带生效后，对战攻击为 300。招式伤害另行结算。</p>
-            </details>
+          <div>
+            <div class="ev-footer">
+              <div class="ev-caption"><span>努力值总计</span><strong id="ev-total">0 <small>/ 510</small></strong></div>
+              <progress id="ev-progress" max="510" value="0" aria-label="努力值总计"></progress>
+              <span id="ev-message" role="status">单项上限 252</span>
+            </div>
+            <dl class="result-guide" aria-label="能力值说明">
+              <div class="result-guide-panel">
+                <dt>面板能力值</dt>
+                <dd id="panel-stat-description">按种族值、等级、性格、个体值和努力值算出，对应游戏状态页的能力值。</dd>
+              </div>
+              <div class="result-guide-battle">
+                <dt>对战能力值</dt>
+                <dd id="battle-stat-description">在面板能力值的基础上，应用本站支持且已生效的道具、特性和异常状态后得到的数值。</dd>
+                <dd>例如面板攻击为 <strong>200</strong>，讲究头带生效后，对战攻击为 <strong>300</strong>。招式伤害另行结算。</dd>
+              </div>
+            </dl>
           </div>
         </section>
 
