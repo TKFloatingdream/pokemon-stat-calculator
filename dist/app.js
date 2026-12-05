@@ -100,14 +100,7 @@
   nature.append(...natures.map(([name, plus, minus], index) => option(
     index, plus ? `${name}（+${statNames[plus]} −${statNames[minus]}）` : name + '（无修正）'
   )));
-  const itemGroups = { standard: node('optgroup'), legacy: node('optgroup') };
-  itemGroups.standard.label = '常用道具';
-  itemGroups.legacy.label = '往作道具';
-  item.append(option('none', items.none.name), itemGroups.standard, itemGroups.legacy);
-  for (const [id, info] of Object.entries(items)) {
-    if (id === 'none') continue;
-    itemGroups[info.legacy ? 'legacy' : 'standard'].append(option(id, info.name));
-  }
+  const refreshItemPicker = globalThis.installItemPicker(item, items);
   status.append(...Object.entries(statuses).map(([id, name]) => option(id, name)));
   level.addEventListener('change', () => {
     customLevelField.hidden = level.value !== 'custom';
@@ -124,6 +117,7 @@
     nature.value = '0';
     ability.selectedIndex = current.abilities.length ? 1 : 0;
     item.value = 'none';
+    refreshItemPicker();
     status.value = 'none';
     rows.forEach(row => { row.iv.value = '31'; row.ev.value = '0'; });
     calculate();

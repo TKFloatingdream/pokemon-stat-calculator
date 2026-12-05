@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./pokedex.js"></script>
   <script defer src="./calculator.js"></script>
+  <script defer src="./item-picker.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
@@ -65,7 +66,7 @@
           </div>
           <div class="stat-table-wrap">
             <table class="stat-table">
-              <thead><tr><th scope="col">项目</th><th scope="col">种族值</th><th scope="col">个体值</th><th scope="col">努力值</th><th scope="col">能力值</th><th scope="col">对战值</th></tr></thead>
+              <thead><tr><th scope="col">能力</th><th scope="col">种族值</th><th scope="col">个体值</th><th scope="col">努力值</th><th scope="col">能力值</th><th scope="col">对战值</th></tr></thead>
               <tbody id="stat-rows"></tbody>
             </table>
           </div>
@@ -73,6 +74,10 @@
             <div class="ev-caption"><span>努力值总计</span><strong id="ev-total">0 <small>/ 510</small></strong></div>
             <progress id="ev-progress" max="510" value="0" aria-label="努力值总计"></progress>
             <span id="ev-message" role="status">单项上限 252</span>
+            <details class="battle-value-help">
+              <summary>对战值是什么意思？</summary>
+              <p>「对战值」是本站对战斗中修正后数值的简称。先算出普通能力值，再应用本站支持的道具、特性和异常状态效果。攻击 200 的宝可梦携带讲究头带时，这一列显示 300，普通能力值一列显示 200。招式伤害另行结算。</p>
+            </details>
           </div>
         </section>
 
@@ -84,7 +89,24 @@
           <div class="battle-controls">
             <div class="control"><label for="ability">特性</label><select id="ability" aria-describedby="ability-description"></select></div>
             <p class="ability-description" id="ability-description" hidden></p>
-            <div class="control"><label for="item">携带道具</label><select id="item"></select></div>
+            <div class="control item-control" id="item-control">
+              <label id="item-label" for="item-toggle">携带道具</label>
+              <select id="item" hidden></select>
+              <div class="item-trigger">
+                <button id="item-toggle" class="item-toggle" type="button" aria-expanded="false" aria-controls="item-menu" aria-labelledby="item-label item-name" aria-describedby="item-tooltip">
+                  <img class="item-icon" id="item-image" alt="" width="26" height="26" hidden>
+                  <span id="item-name">无道具</span>
+                </button>
+                <p class="item-tooltip" id="item-tooltip" role="tooltip" hidden></p>
+              </div>
+              <div class="item-menu" id="item-menu" hidden>
+                <div class="item-options" id="item-options" role="group" aria-label="可选携带道具"></div>
+                <div class="item-preview" id="item-preview">
+                  <strong id="item-preview-name"></strong>
+                  <p id="item-preview-effect"></p>
+                </div>
+              </div>
+            </div>
             <div class="control"><label for="status">异常状态</label><select id="status"></select></div>
           </div>
           <div class="effect-summary" id="effect-summary" role="status"></div>
@@ -92,8 +114,8 @@
       </div>
       <aside class="profile card" aria-label="宝可梦图鉴">
         <div class="profile-top">
-          <div class="profile-index"><span>全国图鉴</span><b id="dex-number"></b></div>
           <div class="profile-name">
+            <div class="profile-index"><span>全国图鉴</span><b id="dex-number"></b></div>
             <h2 id="pokemon-name"></h2>
             <p id="pokemon-english"></p>
             <div id="types" class="types"></div>
