@@ -178,7 +178,7 @@
         row.battle.append(adjustment);
       }
     });
-    $('effect-summary').replaceChildren(...(battle?.notes ?? ['修正输入后将重新计算对战值。']).map(note => node('p', '', note)));
+    $('effect-summary').replaceChildren(...(battle?.notes ?? ['修正输入后将重新计算对战能力值。']).map(note => node('p', '', note)));
   }
 
   // Alpha bounds of bundled PNGs, which file:// pages cannot read in a canvas.

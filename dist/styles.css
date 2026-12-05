@@ -249,6 +249,8 @@ select { width: 100%; appearance: none; padding: 6px 25px 6px 10px; font-size: .
   .intro, .workspace { grid-template-columns: minmax(0, 1fr) minmax(235px, 30%); gap: 16px; }
   .panel { padding-inline: 15px; }
   .profile { --profile-gutter: 13px; }
+  .stat-table thead th { padding-block: 2px; }
+  .result-heading-ending { display: block; }
 }
 
 @media (761px <= width <= 980px) {
