@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#101614">
+  <meta name="theme-color" content="#f5f4f2">
   <meta name="description" content="查询宝可梦图鉴，计算个体值、努力值、性格、道具和异常状态对能力值的影响。">
   <title>宝可梦能力值计算器</title>
   <link rel="stylesheet" href="./styles.css">
@@ -14,16 +14,13 @@
 <body>
   <header class="site-header">
     <div class="shell topbar">
-      <a class="brand" href="#/pokemon/1"><span class="brand-mark" aria-hidden="true"><i class="ball"></i></span><span>宝可梦<span class="brand-accent">能力值</span></span></a>
-      <div class="rules-tag"><span></span>第九世代能力值规则</div>
+      <a class="brand" href="#/pokemon/1"><span class="brand-mark" aria-hidden="true"><i class="ball"></i></span><span>宝可梦工具</span></a>
+      <div class="rules-tag">第九世代规则</div>
     </div>
   </header>
   <main class="shell">
     <div class="intro">
-      <div>
-        <h1>宝可梦能力值计算器</h1>
-        <p>查询种族值，调整培养方案与对战条件。</p>
-      </div>
+      <h1>宝可梦能力值计算器</h1>
       <div class="finder">
         <label class="visually-hidden" for="search">搜索宝可梦</label>
         <div class="search-box">
@@ -41,7 +38,7 @@
     <div class="notice" id="route-notice" role="status" hidden></div>
     <div class="workspace" id="workspace" hidden>
       <div class="calculator">
-        <section class="card panel" aria-labelledby="training-title">
+        <section class="card panel training-panel" aria-labelledby="training-title">
           <div class="panel-heading">
             <span class="section-icon sliders" aria-hidden="true"><i></i><i></i><i></i></span>
             <div><h2 id="training-title">能力值计算</h2><p id="calculator-pokemon"></p></div>
@@ -80,7 +77,7 @@
         <section class="card panel battle-panel" aria-labelledby="battle-title">
           <div class="panel-heading">
             <span class="section-icon bolt" aria-hidden="true"><i></i></span>
-            <div><h2 id="battle-title">对战修正</h2><p>选择特性、携带道具和异常状态。</p></div>
+            <h2 id="battle-title">对战修正</h2>
           </div>
           <div class="battle-controls">
             <div class="control"><label for="ability">特性</label><select id="ability" aria-describedby="ability-description"></select></div>

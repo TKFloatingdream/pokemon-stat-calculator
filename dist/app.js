@@ -247,7 +247,6 @@
       badge.style.setProperty('--type', types[id][1]);
       return badge;
     }));
-    document.querySelector('.profile-top').style.setProperty('--type-color', types[mon.types[0]][1]);
     renderArtwork(mon);
 
     $('ability-list').replaceChildren(...(mon.abilities.length ? mon.abilities.map(([id, name, hidden]) => {
