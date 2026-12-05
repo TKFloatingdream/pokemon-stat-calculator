@@ -18,6 +18,8 @@
   const searchMenu = $('search-menu');
   const matches = $('matches');
   const level = $('level');
+  const customLevel = $('custom-level');
+  const customLevelField = $('custom-level-field');
   const nature = $('nature');
   const ability = $('ability');
   const abilityDescription = $('ability-description');
@@ -107,11 +109,18 @@
     itemGroups[info.legacy ? 'legacy' : 'standard'].append(option(id, info.name));
   }
   status.append(...Object.entries(statuses).map(([id, name]) => option(id, name)));
-  level.addEventListener('input', calculate);
+  level.addEventListener('change', () => {
+    customLevelField.hidden = level.value !== 'custom';
+    if (!customLevelField.hidden) customLevel.focus();
+    calculate();
+  });
+  customLevel.addEventListener('input', calculate);
   [nature, ability, item, status].forEach(control => control.addEventListener('change', calculate));
   $('forms').addEventListener('change', event => { window.location.hash = route(event.target.value); });
   $('reset').addEventListener('click', () => {
     level.value = '50';
+    customLevel.value = '50';
+    customLevelField.hidden = true;
     nature.value = '0';
     ability.selectedIndex = current.abilities.length ? 1 : 0;
     item.value = 'none';
@@ -133,7 +142,7 @@
     abilityDescription.textContent = description;
     abilityDescription.hidden = !description;
 
-    const currentLevel = readNumber(level);
+    const currentLevel = level.value === 'custom' ? readNumber(customLevel) : Number(level.value);
     const ivs = rows.map(row => readNumber(row.iv));
     const evs = rows.map(row => readNumber(row.ev));
     const evTotal = evs.reduce((total, value) => total + (value ?? 0), 0);
@@ -207,13 +216,16 @@
 
   function evolutionBranch(id, selected) {
     const branch = node('li');
-    const link = node('a', '', byId.get(id).name);
+    const link = node('a', 'evolution-node', byId.get(id).name);
     link.href = route(id);
     if (id === selected) link.setAttribute('aria-current', 'page');
     branch.append(link);
-    if (evolutions[id]?.length) {
-      const descendants = node('ul');
-      descendants.append(...evolutions[id].map(child => evolutionBranch(child, selected)));
+    const children = evolutions[id] ?? [];
+    if (children.length) {
+      const branched = children.length > 1;
+      if (branched) branch.append(node('span', 'evolution-branch-label', '分支进化'));
+      const descendants = node('ul', branched ? 'evolution-branches' : 'evolution-steps');
+      descendants.append(...children.map(child => evolutionBranch(child, selected)));
       branch.append(descendants);
     }
     return branch;

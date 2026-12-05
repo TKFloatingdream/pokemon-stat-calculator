@@ -78,7 +78,20 @@
             <button id="reset" class="quiet-button" type="button">重置</button>
           </div>
           <div class="training-controls">
-            <div class="control"><label for="level">等级</label><div class="level-input"><span aria-hidden="true">Lv.</span><input id="level" type="number" min="1" max="100" step="1" value="50"></div></div>
+            <div class="level-control">
+              <div class="control">
+                <label for="level">等级</label>
+                <select id="level">
+                  <option value="50">50 级</option>
+                  <option value="100">100 级</option>
+                  <option value="custom">自定义</option>
+                </select>
+              </div>
+              <div class="level-input" id="custom-level-field" hidden>
+                <label class="visually-hidden" for="custom-level">自定义等级</label>
+                <span aria-hidden="true">Lv.</span><input id="custom-level" type="number" min="1" max="100" step="1" value="50">
+              </div>
+            </div>
             <div class="control"><label for="nature">性格</label><select id="nature"></select></div>
           </div>
           <div class="stat-table-wrap">
