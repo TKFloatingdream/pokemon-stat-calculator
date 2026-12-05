@@ -187,26 +187,96 @@
     $('effect-summary').replaceChildren(...(battle?.notes ?? ['修正输入后将重新计算对战值。']).map(note => node('p', '', note)));
   }
 
+  // Alpha bounds of bundled PNGs, which file:// pages cannot read in a canvas.
+  const localArtworkBounds = {
+    1: [22, 36, 453, 438],
+    6: [22, 68, 453, 406],
+    25: [22, 35, 453, 440],
+    68: [48, 22, 427, 453],
+    133: [62, 22, 413, 453],
+  };
+
+  function sampleArtwork(image) {
+    const canvas = document.createElement('canvas');
+    const longest = Math.max(image.naturalWidth, image.naturalHeight);
+    canvas.width = Math.max(1, Math.round(image.naturalWidth / longest * 128));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight / longest * 128));
+    const { width, height } = canvas;
+    const context = canvas.getContext('2d');
+    if (!context) return null;
+    try {
+      context.drawImage(image, 0, 0, width, height);
+      const pixels = context.getImageData(0, 0, width, height).data;
+      let left = width;
+      let right = 0;
+      let top = height;
+      let bottom = 0;
+      for (let y = 0; y < height; y += 1) {
+        for (let x = 0; x < width; x += 1) {
+          if (pixels[(y * width + x) * 4 + 3] < 24) continue;
+          left = Math.min(left, x);
+          right = Math.max(right, x + 1);
+          top = Math.min(top, y);
+          bottom = Math.max(bottom, y + 1);
+        }
+      }
+      return right > left && bottom > top ? [width, height, left, top, right, bottom] : null;
+    } catch {
+      return null;
+    }
+  }
+
   function renderArtwork(mon) {
     const image = $('artwork');
     const fallback = $('artwork-fallback');
     const base = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/';
+    const sprite = base + mon.id + '.png';
+    const localBounds = localArtworkBounds[mon.id];
     const sources = [
-      ...([1, 25, 68, 133].includes(mon.id) ? ['./artwork/' + mon.id + '.png'] : []),
-      base + 'other/official-artwork/' + mon.id + '.png',
-      'https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/other/official-artwork/' + mon.id + '.png',
-      base + mon.id + '.png',
+      ...(localBounds ? [{ url: './artwork/' + mon.id + '.png', local: true }] : []),
+      { url: base + 'other/official-artwork/' + mon.id + '.png', cors: true },
+      { url: 'https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/other/official-artwork/' + mon.id + '.png', cors: true },
+      { url: sprite, cors: true },
+      { url: sprite },
     ];
     let index = 0;
     image.hidden = true;
     fallback.hidden = false;
     image.alt = mon.name;
-    image.onload = () => { image.hidden = false; fallback.hidden = true; };
+    image.onload = () => {
+      const source = sources[index];
+      const bounds = source.local ? [image.naturalWidth, image.naturalHeight, ...localBounds]
+        : source.cors ? sampleArtwork(image) : null;
+      let x = 0;
+      let y = 0;
+      let scale = 1;
+      if (bounds) {
+        const [width, height, left, top, right, bottom] = bounds;
+        const longest = Math.max(width, height);
+        const visibleWidth = right - left;
+        const visibleHeight = bottom - top;
+        // Match visible area while fitting wide wings and tall silhouettes inside the frame.
+        scale = Math.min(longest / Math.max(visibleWidth, visibleHeight),
+          longest * 0.89 / Math.sqrt(visibleWidth * visibleHeight));
+        x = (width - left - right) / (2 * longest) * scale * 100;
+        y = (height - top - bottom) / (2 * longest) * scale * 100;
+      }
+      image.style.setProperty('--art-x', x + '%');
+      image.style.setProperty('--art-y', y + '%');
+      image.style.setProperty('--art-scale', scale);
+      image.hidden = false;
+      fallback.hidden = true;
+    };
+    function loadArtwork() {
+      if (sources[index].cors) image.crossOrigin = 'anonymous';
+      else image.removeAttribute('crossorigin');
+      image.src = sources[index].url;
+    }
     image.onerror = () => {
       index += 1;
-      if (index < sources.length) image.src = sources[index];
+      if (index < sources.length) loadArtwork();
     };
-    image.src = sources[0];
+    loadArtwork();
   }
 
   function evolutionRoots(id) {
@@ -271,14 +341,18 @@
     $('forms').value = String(mon.id);
     $('base-total').textContent = mon.stats.reduce((sum, value) => sum + value, 0);
     $('base-stats').replaceChildren(...stats.map(([, label, color], index) => {
-      const line = node('div', 'base-line');
+      const line = node('tr');
+      const title = node('th', '', label);
+      title.scope = 'row';
+      const meter = node('td', 'base-meter');
+      meter.setAttribute('aria-hidden', 'true');
       const bar = node('div', 'bar');
-      bar.setAttribute('aria-hidden', 'true');
       const fill = node('i');
       fill.style.width = Math.min(100, mon.stats[index] / 180 * 100) + '%';
       fill.style.backgroundColor = color;
       bar.append(fill);
-      line.append(node('span', '', label), node('b', '', mon.stats[index]), bar);
+      meter.append(bar);
+      line.append(title, node('td', 'base-number', mon.stats[index]), meter);
       rows[index].base.textContent = mon.stats[index];
       return line;
     }));

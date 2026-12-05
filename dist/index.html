@@ -39,27 +39,29 @@
     <div class="workspace" id="workspace" hidden>
       <div class="calculator">
         <section class="card panel training-panel" aria-labelledby="training-title">
-          <div class="panel-heading">
-            <span class="section-icon sliders" aria-hidden="true"><i></i><i></i><i></i></span>
-            <div><h2 id="training-title">能力值计算</h2><p id="calculator-pokemon"></p></div>
-            <button id="reset" class="quiet-button" type="button">重置</button>
-          </div>
-          <div class="training-controls">
-            <div class="level-control">
-              <div class="control">
-                <label for="level">等级</label>
-                <select id="level">
-                  <option value="50">50 级</option>
-                  <option value="100">100 级</option>
-                  <option value="custom">自定义</option>
-                </select>
-              </div>
-              <div class="level-input" id="custom-level-field" hidden>
-                <label class="visually-hidden" for="custom-level">自定义等级</label>
-                <span aria-hidden="true">Lv.</span><input id="custom-level" type="number" min="1" max="100" step="1" value="50">
-              </div>
+          <div class="training-header">
+            <div class="panel-heading">
+              <span class="section-icon sliders" aria-hidden="true"><i></i><i></i><i></i></span>
+              <div><h2 id="training-title">能力值计算</h2><p id="calculator-pokemon"></p></div>
+              <button id="reset" class="quiet-button" type="button">重置</button>
             </div>
-            <div class="control"><label for="nature">性格</label><select id="nature"></select></div>
+            <div class="training-controls">
+              <div class="level-control">
+                <div class="control">
+                  <label for="level">等级</label>
+                  <select id="level">
+                    <option value="50">50 级</option>
+                    <option value="100">100 级</option>
+                    <option value="custom">自定义</option>
+                  </select>
+                </div>
+                <div class="level-input" id="custom-level-field" hidden>
+                  <label class="visually-hidden" for="custom-level">自定义等级</label>
+                  <span aria-hidden="true">Lv.</span><input id="custom-level" type="number" min="1" max="100" step="1" value="50">
+                </div>
+              </div>
+              <div class="control"><label for="nature">性格</label><select id="nature"></select></div>
+            </div>
           </div>
           <div class="stat-table-wrap">
             <table class="stat-table">
@@ -91,16 +93,25 @@
       <aside class="profile card" aria-label="宝可梦图鉴">
         <div class="profile-top">
           <div class="profile-index"><span>全国图鉴</span><b id="dex-number"></b></div>
-          <div class="image-stage">
-            <span class="image-backdrop" aria-hidden="true"></span>
-            <img id="artwork" alt="" width="215" height="215" hidden>
-            <span id="artwork-fallback" class="artwork-fallback" hidden aria-hidden="true"><i class="ball"></i></span>
-          </div>
           <div class="profile-name">
             <h2 id="pokemon-name"></h2>
             <p id="pokemon-english"></p>
             <div id="types" class="types"></div>
           </div>
+          <div class="image-stage">
+            <span class="image-backdrop" aria-hidden="true"></span>
+            <div class="artwork-frame">
+              <img id="artwork" alt="" width="215" height="215" hidden>
+              <span id="artwork-fallback" class="artwork-fallback" hidden aria-hidden="true"><i class="ball"></i></span>
+            </div>
+          </div>
+        </div>
+        <div class="base-table-wrap">
+          <table class="base-table" aria-labelledby="base-title">
+            <colgroup><col class="base-label-col"><col class="base-value-col"><col></colgroup>
+            <thead><tr><td colspan="3"><div class="base-heading"><h3 id="base-title">种族值</h3><span>总和 <b id="base-total"></b></span></div></td></tr></thead>
+            <tbody id="base-stats"></tbody>
+          </table>
         </div>
         <div class="profile-body">
           <div class="measurements">
@@ -109,8 +120,6 @@
           </div>
           <div class="profile-detail"><span>特性</span><div id="ability-list"></div></div>
           <div class="profile-detail" id="form-row" hidden><label for="forms">形态</label><select id="forms"></select></div>
-          <div class="base-heading"><h3>种族值</h3><span>总和 <b id="base-total"></b></span></div>
-          <div class="base-stats" id="base-stats"></div>
           <details class="profile-evolution" id="evolution-row" open hidden>
             <summary>进化路线</summary>
             <ul class="evolution-tree" id="evolution"></ul>
