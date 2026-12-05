@@ -149,8 +149,9 @@ select { width: 100%; color: #edf6ee; appearance: none; padding: 5px 25px 5px 9p
 .stat-table .battle-value.down { color: var(--danger); }
 .stat-table .battle-value small { display: inline-block; font-size: .6875rem; margin-left: 4px; vertical-align: middle; }
 .stat-table .profile-value { font-weight: 700; }
-.stat-table .nature-indicator { font-size: .75rem; margin-left: 3px; color: var(--accent); }
-.stat-table .nature-indicator.down { color: var(--danger); }
+.stat-table .nature-indicator { display: inline-flex; align-items: center; gap: 3px; margin-inline-start: 6px; padding: 2px 5px; border-radius: 5px; background: #263d2e; color: var(--accent); font-size: .8125rem; font-weight: 700; white-space: nowrap; vertical-align: middle; }
+.stat-table .nature-indicator.down { background: #422c27; color: var(--danger); }
+.stat-table .nature-arrow { font-size: 1.25rem; line-height: 1; }
 .stat-input { width: min(63px, 100%); padding: 3px 6px; min-height: 30px; text-align: center; }
 .stat-input::-webkit-inner-spin-button { appearance: none; }
 .stat-input { appearance: textfield; }
@@ -175,6 +176,7 @@ select { width: 100%; color: #edf6ee; appearance: none; padding: 5px 25px 5px 9p
   .workspace { grid-template-columns: minmax(238px, 29%) minmax(0, 1fr); gap: 13px; }
   .panel { padding-inline: 14px; }
   .profile-body, .profile-top { padding-inline: 14px; }
+  .stat-table .nature-indicator { display: flex; width: max-content; margin: 2px 0 0; }
 }
 @media (max-width: 730px) {
   .intro { display: grid; padding-block: 26px 21px; gap: 16px; }
@@ -202,6 +204,8 @@ select { width: 100%; color: #edf6ee; appearance: none; padding: 5px 25px 5px 9p
   .battle-controls { grid-template-columns: 1fr; gap: 9px; }
   .stat-table thead, .stat-table tbody th { font-size: .75rem; }
   .stat-table th:first-child { padding-left: 5px; }
+  .stat-table thead th:first-child { width: 19%; }
+  .stat-table .nature-indicator { gap: 2px; padding-inline: 1px; }
   .stat-table .battle-value small { display: block; margin-left: 0; }
   .ev-footer { gap: 5px; }
 }

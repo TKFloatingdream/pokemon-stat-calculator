@@ -26,6 +26,8 @@
     ['恶', '#b5a3a2'], ['妖精', '#eeb5d8'],
   ];
   const statNames = Object.fromEntries(stats.map(([key, label]) => [key, label]));
+  const raisedMultiplier = '×1.1';
+  const loweredMultiplier = '×0.9';
 
   function node(tag, className, content) {
     const element = document.createElement(tag);
@@ -65,6 +67,11 @@
     const title = node('th', '', label);
     title.scope = 'row';
     const indicator = node('span', 'nature-indicator');
+    const arrow = node('span', 'nature-arrow');
+    const multiplier = node('span');
+    arrow.setAttribute('aria-hidden', 'true');
+    indicator.hidden = true;
+    indicator.append(arrow, multiplier);
     title.append(indicator);
     row.append(title);
     const base = row.insertCell();
@@ -75,11 +82,11 @@
     profile.className = 'profile-value';
     const battle = row.insertCell();
     battle.className = 'battle-value';
-    return { key, indicator, base, iv, ev, profile, battle };
+    return { key, indicator, arrow, multiplier, base, iv, ev, profile, battle };
   });
 
   nature.append(...natures.map(([name, plus, minus], index) => option(
-    index, plus ? name + '（↑ ' + statNames[plus] + ' · ↓ ' + statNames[minus] + '）' : name + '（无修正）'
+    index, plus ? `${name}（${statNames[plus]} ${raisedMultiplier} · ${statNames[minus]} ${loweredMultiplier}）` : name + '（无修正）'
   )));
   const itemGroups = { standard: node('optgroup'), legacy: node('optgroup') };
   itemGroups.standard.label = '常用道具';
@@ -130,8 +137,14 @@
     const values = error ? null : calculateStats(current.stats, ivs, evs, currentLevel, natures[nature.selectedIndex]);
     const battle = values ? calculateBattle(current, values, ability.value, item.value, status.value) : null;
     rows.forEach((row, index) => {
-      row.indicator.textContent = row.key === plus ? '↑' : row.key === minus ? '↓' : '';
-      row.indicator.classList.toggle('down', row.key === minus);
+      const raised = row.key === plus;
+      const lowered = row.key === minus;
+      row.indicator.hidden = !raised && !lowered;
+      row.indicator.classList.toggle('down', lowered);
+      if (raised || lowered) {
+        row.arrow.textContent = raised ? '↑' : '↓';
+        row.multiplier.textContent = raised ? raisedMultiplier : loweredMultiplier;
+      }
       row.profile.textContent = values?.[index] ?? '—';
       row.battle.textContent = battle?.adjusted[index] ?? '—';
       const delta = battle ? battle.adjusted[index] - values[index] : 0;
