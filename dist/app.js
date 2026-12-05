@@ -1,7 +1,16 @@
 (() => {
   const { stats, natures, statuses, items, calculateStats, calculateBattle } = globalThis.StatCalculator;
   const pokemon = globalThis.POKEDEX;
+  const abilityDescriptions = globalThis.ABILITY_DESCRIPTIONS;
+  const evolutions = globalThis.POKEMON_EVOLUTIONS;
   const byId = new Map(pokemon.map(mon => [mon.id, mon]));
+  const preEvolutions = new Map();
+  for (const [parent, children] of Object.entries(evolutions)) {
+    for (const child of children) {
+      if (!preEvolutions.has(child)) preEvolutions.set(child, []);
+      preEvolutions.get(child).push(Number(parent));
+    }
+  }
   const forms = Object.groupBy(pokemon, mon => mon.dex);
   const $ = id => document.getElementById(id);
   const search = $('search');
@@ -11,6 +20,7 @@
   const level = $('level');
   const nature = $('nature');
   const ability = $('ability');
+  const abilityDescription = $('ability-description');
   const item = $('item');
   const status = $('status');
   let current;
@@ -119,6 +129,10 @@
 
   function calculate() {
     if (!current) return;
+    const description = abilityDescriptions[ability.value] ?? '';
+    abilityDescription.textContent = description;
+    abilityDescription.hidden = !description;
+
     const currentLevel = readNumber(level);
     const ivs = rows.map(row => readNumber(row.iv));
     const evs = rows.map(row => readNumber(row.ev));
@@ -186,15 +200,23 @@
     image.src = sources[0];
   }
 
-  function evolutionFamily(dex) {
-    let first = byId.get(dex);
-    if (!first) return [];
-    while (byId.has(first.prev)) first = byId.get(first.prev);
-    const members = [first];
-    for (const member of members) {
-      members.push(...member.next.map(id => byId.get(id)).filter(Boolean));
+  function evolutionRoots(id) {
+    const parents = preEvolutions.get(id);
+    return parents ? parents.flatMap(evolutionRoots) : [id];
+  }
+
+  function evolutionBranch(id, selected) {
+    const branch = node('li');
+    const link = node('a', '', byId.get(id).name);
+    link.href = route(id);
+    if (id === selected) link.setAttribute('aria-current', 'page');
+    branch.append(link);
+    if (evolutions[id]?.length) {
+      const descendants = node('ul');
+      descendants.append(...evolutions[id].map(child => evolutionBranch(child, selected)));
+      branch.append(descendants);
     }
-    return members;
+    return branch;
   }
 
   function renderProfile(mon) {
@@ -215,8 +237,9 @@
     document.querySelector('.profile-top').style.setProperty('--type-color', types[mon.types[0]][1]);
     renderArtwork(mon);
 
-    $('ability-list').replaceChildren(...(mon.abilities.length ? mon.abilities.map(([, name, hidden]) => {
+    $('ability-list').replaceChildren(...(mon.abilities.length ? mon.abilities.map(([id, name, hidden]) => {
       const entry = node('span', '', name);
+      if (abilityDescriptions[id]) entry.title = abilityDescriptions[id];
       if (hidden) entry.append(node('small', '', '隐藏'));
       return entry;
     }) : ['—']));
@@ -224,14 +247,11 @@
     ability.selectedIndex = mon.abilities.length ? 1 : 0;
     if (previousAbility && mon.abilities.some(([id]) => id === previousAbility)) ability.value = previousAbility;
 
-    const relatives = evolutionFamily(mon.dex);
-    $('evolution-row').hidden = relatives.length < 2;
-    $('evolution').replaceChildren(...relatives.map(relative => {
-      const link = node('a', '', relative.name);
-      link.href = route(relative.id);
-      if (relative.dex === mon.dex) link.setAttribute('aria-current', 'page');
-      return link;
-    }));
+    const linkedId = evolutions[mon.id] || preEvolutions.has(mon.id) ? mon.id : mon.dex;
+    const hasEvolution = Boolean(evolutions[linkedId] || preEvolutions.has(linkedId));
+    $('evolution-row').hidden = !hasEvolution;
+    const roots = hasEvolution ? [...new Set(evolutionRoots(linkedId))] : [];
+    $('evolution').replaceChildren(...roots.map(root => evolutionBranch(root, linkedId)));
     $('form-row').hidden = forms[mon.dex].length < 2;
     $('forms').replaceChildren(...forms[mon.dex].map(form => option(form.id, form.form || form.name)));
     $('forms').value = String(mon.id);

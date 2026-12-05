@@ -60,8 +60,11 @@
             <div><span>体重</span><b id="weight"></b></div>
           </div>
           <div class="profile-detail"><span>特性</span><div id="ability-list"></div></div>
-          <div class="profile-detail" id="evolution-row"><span>进化</span><div id="evolution"></div></div>
           <div class="profile-detail" id="form-row" hidden><label for="forms">形态</label><select id="forms"></select></div>
+          <details class="profile-evolution" id="evolution-row" open hidden>
+            <summary>进化路线</summary>
+            <ul class="evolution-tree" id="evolution"></ul>
+          </details>
           <div class="base-heading"><h3>种族值</h3><span>总和 <b id="base-total"></b></span></div>
           <div class="base-stats" id="base-stats"></div>
         </div>
@@ -97,7 +100,8 @@
             <div><h2 id="battle-title">对战修正</h2><p>选择特性、携带道具和异常状态。</p></div>
           </div>
           <div class="battle-controls">
-            <div class="control"><label for="ability">特性</label><select id="ability"></select></div>
+            <div class="control"><label for="ability">特性</label><select id="ability" aria-describedby="ability-description"></select></div>
+            <p class="ability-description" id="ability-description" hidden></p>
             <div class="control"><label for="item">携带道具</label><select id="item"></select></div>
             <div class="control"><label for="status">异常状态</label><select id="status"></select></div>
           </div>
