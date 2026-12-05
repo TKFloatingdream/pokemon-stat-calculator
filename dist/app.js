@@ -86,7 +86,7 @@
   });
 
   nature.append(...natures.map(([name, plus, minus], index) => option(
-    index, plus ? `${name}（${statNames[plus]} ${raisedMultiplier} · ${statNames[minus]} ${loweredMultiplier}）` : name + '（无修正）'
+    index, plus ? `${name}（+${statNames[plus]} −${statNames[minus]}）` : name + '（无修正）'
   )));
   const itemGroups = { standard: node('optgroup'), legacy: node('optgroup') };
   itemGroups.standard.label = '常用道具';
@@ -149,7 +149,17 @@
       row.battle.textContent = battle?.adjusted[index] ?? '—';
       const delta = battle ? battle.adjusted[index] - values[index] : 0;
       row.battle.classList.toggle('down', delta < 0);
-      if (delta) row.battle.append(node('small', '', delta > 0 ? '+' + delta : '−' + Math.abs(delta)));
+      if (delta) {
+        const adjustment = node('span', 'battle-adjustment');
+        const difference = node('small', 'battle-delta', delta > 0 ? '+' + delta : '−' + Math.abs(delta));
+        const tooltip = node('span', 'battle-tooltip', battle.sources[row.key].join('、'));
+        tooltip.id = 'battle-source-' + row.key;
+        tooltip.setAttribute('role', 'tooltip');
+        difference.tabIndex = 0;
+        difference.setAttribute('aria-describedby', tooltip.id);
+        adjustment.append(difference, tooltip);
+        row.battle.append(adjustment);
+      }
     });
     $('effect-summary').replaceChildren(...(battle?.notes ?? ['修正输入后将重新计算对战值。']).map(note => node('p', '', note)));
   }

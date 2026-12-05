@@ -147,7 +147,11 @@ select { width: 100%; color: #edf6ee; appearance: none; padding: 5px 25px 5px 9p
 .stat-table .stat-base { color: var(--subtle); }
 .stat-table .battle-value { background: #263d2e61; color: var(--accent); font-weight: 700; }
 .stat-table .battle-value.down { color: var(--danger); }
-.stat-table .battle-value small { display: inline-block; font-size: .6875rem; margin-left: 4px; vertical-align: middle; }
+.stat-table .battle-adjustment { display: inline-block; position: relative; margin-left: 4px; vertical-align: middle; }
+.stat-table .battle-delta { display: block; font-size: .6875rem; cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; }
+.stat-table .battle-delta:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; border-radius: 2px; }
+.stat-table .battle-tooltip { visibility: hidden; position: absolute; z-index: 2; inset-inline-end: 0; bottom: 100%; width: max-content; max-width: min(14rem, 65vw); padding: 5px 8px; border: 1px solid #486353; border-radius: 6px; background: #263b2e; color: #edf6ee; box-shadow: 0 3px 10px #0007; font-size: .8125rem; font-weight: 600; line-height: 1.4; text-align: left; }
+.stat-table .battle-adjustment:is(:hover, :focus-within) .battle-tooltip { visibility: visible; }
 .stat-table .profile-value { font-weight: 700; }
 .stat-table .nature-indicator { display: inline-flex; align-items: center; gap: 3px; margin-inline-start: 6px; padding: 2px 5px; border-radius: 5px; background: #263d2e; color: var(--accent); font-size: .8125rem; font-weight: 700; white-space: nowrap; vertical-align: middle; }
 .stat-table .nature-indicator.down { background: #422c27; color: var(--danger); }
@@ -206,6 +210,6 @@ select { width: 100%; color: #edf6ee; appearance: none; padding: 5px 25px 5px 9p
   .stat-table th:first-child { padding-left: 5px; }
   .stat-table thead th:first-child { width: 19%; }
   .stat-table .nature-indicator { gap: 2px; padding-inline: 1px; }
-  .stat-table .battle-value small { display: block; margin-left: 0; }
+  .stat-table .battle-adjustment { display: block; width: max-content; margin-inline: auto; }
   .ev-footer { gap: 5px; }
 }

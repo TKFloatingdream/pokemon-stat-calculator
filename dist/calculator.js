@@ -71,11 +71,14 @@ globalThis.StatCalculator = (() => {
     const abilityName = mon.abilities.find(([id]) => id === ability)?.[1] ?? ability;
     const notes = [];
     const modifiers = {};
+    const sources = {};
     let status = selectedStatus;
+    let orbActivated = false;
 
-    function apply(name, changes) {
+    function apply(name, changes, source = name) {
       const effects = Object.entries(changes).map(([key, value]) => {
         modifiers[key] = (modifiers[key] ?? 1) * value;
+        (sources[key] ??= []).push(source);
         return statNames[key] + ' ×' + value;
       });
       notes.push(name + ' · ' + effects.join('、'));
@@ -90,6 +93,7 @@ globalThis.StatCalculator = (() => {
           notes.push(item.name + ' · ' + immunity + '。');
         } else {
           status = item.orb;
+          orbActivated = true;
           notes.push(item.name + ' · 按回合结束后进入' + statuses[status] + '计算。');
         }
       }
@@ -103,11 +107,14 @@ globalThis.StatCalculator = (() => {
     }
     const effect = abilityEffects[ability];
     if (effect && (!effect.status || status !== 'none')) {
-      apply(abilityName, effect.mods);
+      const source = orbActivated && effect.status ? item.name + '触发' + abilityName : abilityName;
+      apply(abilityName, effect.mods, source);
       if (effect.description) notes.push(effect.description);
     }
+    const paralysisPenalty = status === 'paralysis' && ability !== 'quick-feet';
     if (status === 'paralysis') {
-      notes.push(ability === 'quick-feet' ? '飞毛腿 · 忽略麻痹的速度下降。' : '麻痹 · 结算速度修正后再减半。');
+      notes.push(paralysisPenalty ? '麻痹 · 结算速度修正后再减半。' : '飞毛腿 · 忽略麻痹的速度下降。');
+      if (paralysisPenalty) (sources.spe ??= []).push(statuses.paralysis);
     }
     if (status === 'burn') {
       notes.push(ability === 'guts' ? '毅力 · 免除灼伤对物理伤害的减半效果。' : '灼伤 · 通常使物理伤害减半，攻击数值保持原值。');
@@ -124,9 +131,9 @@ globalThis.StatCalculator = (() => {
       const value = values[index] * (modifiers[key] ?? 1);
       // Battle modifiers round to nearest, with halves rounded down.
       const rounded = Math.ceil(value - 0.5);
-      return key === 'spe' && status === 'paralysis' && ability !== 'quick-feet' ? Math.floor(rounded / 2) : rounded;
+      return key === 'spe' && paralysisPenalty ? Math.floor(rounded / 2) : rounded;
     });
-    return { adjusted, status, notes };
+    return { adjusted, status, notes, sources };
   }
 
   return { stats, natures, statuses, items, calculateStats, calculateBattle };
