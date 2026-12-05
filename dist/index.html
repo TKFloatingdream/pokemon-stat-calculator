@@ -64,25 +64,23 @@
               <div class="control"><label for="nature">性格</label><select id="nature"></select></div>
             </div>
           </div>
-          <div class="stat-table-wrap">
-            <table class="stat-table">
-              <thead>
-                <tr>
-                  <th scope="col">能力</th><th scope="col">种族值</th><th scope="col">个体值</th><th scope="col">努力值</th>
-                  <th scope="col" aria-describedby="panel-stat-description">面板<span class="result-heading-ending">能力值</span></th>
-                  <th scope="col" aria-describedby="battle-stat-description">对战<span class="result-heading-ending">能力值</span></th>
-                </tr>
-              </thead>
-              <tbody id="stat-rows"></tbody>
-            </table>
-          </div>
-          <div>
-            <div class="ev-footer">
-              <div class="ev-caption"><span>努力值总计</span><strong id="ev-total">0 <small>/ 510</small></strong></div>
-              <progress id="ev-progress" max="510" value="0" aria-label="努力值总计"></progress>
-              <span id="ev-message" role="status">单项上限 252</span>
+          <div class="stat-results">
+            <div class="stat-table-wrap">
+              <table class="stat-table">
+                <thead>
+                  <tr>
+                    <th scope="col">能力</th><th scope="col">种族值</th><th scope="col">个体值</th><th scope="col">努力值</th>
+                    <th class="panel-result-heading" scope="col" aria-labelledby="panel-result-title" aria-describedby="panel-stat-description">
+                      <span id="panel-result-title">面板<span class="result-heading-ending">能力值</span></span>
+                      <button class="result-guide-trigger" id="result-guide-trigger" type="button" aria-label="查看面板和对战能力值说明" aria-controls="result-guide" aria-expanded="false">?</button>
+                    </th>
+                    <th scope="col" aria-describedby="battle-stat-description">对战<span class="result-heading-ending">能力值</span></th>
+                  </tr>
+                </thead>
+                <tbody id="stat-rows"></tbody>
+              </table>
             </div>
-            <dl class="result-guide" aria-label="能力值说明">
+            <dl class="result-guide" id="result-guide" aria-label="能力值说明" hidden>
               <div class="result-guide-panel">
                 <dt>面板能力值</dt>
                 <dd id="panel-stat-description">按种族值、等级、性格、个体值和努力值算出，对应游戏状态页的能力值。</dd>
@@ -93,6 +91,11 @@
                 <dd>例如面板攻击为 <strong>200</strong>，讲究头带生效后，对战攻击为 <strong>300</strong>。招式伤害另行结算。</dd>
               </div>
             </dl>
+          </div>
+          <div class="ev-footer">
+            <div class="ev-caption"><span>努力值总计</span><strong id="ev-total">0 <small>/ 510</small></strong></div>
+            <progress id="ev-progress" max="510" value="0" aria-label="努力值总计"></progress>
+            <span id="ev-message" role="status">单项上限 252</span>
           </div>
         </section>
 

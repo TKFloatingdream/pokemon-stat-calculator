@@ -25,10 +25,59 @@
   const abilityDescription = $('ability-description');
   const item = $('item');
   const status = $('status');
+  const resultGuideTrigger = $('result-guide-trigger');
+  const resultGuide = $('result-guide');
   let current;
   let results = [];
   let activeMatch = -1;
   let exactMatch = -1;
+  let guidePinned = false;
+  let guideCloseTimer;
+
+  function showResultGuide(open) {
+    clearTimeout(guideCloseTimer);
+    resultGuide.hidden = !open;
+    resultGuideTrigger.setAttribute('aria-expanded', String(open));
+  }
+
+  function closeResultGuideAfterPointerLeaves() {
+    clearTimeout(guideCloseTimer);
+    guideCloseTimer = setTimeout(() => {
+      if (!guidePinned && !resultGuideTrigger.matches(':hover, :focus-visible') && !resultGuide.matches(':hover')) {
+        showResultGuide(false);
+      }
+    }, 180);
+  }
+
+  resultGuideTrigger.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') showResultGuide(true);
+  });
+  resultGuideTrigger.addEventListener('pointerleave', closeResultGuideAfterPointerLeaves);
+  resultGuideTrigger.addEventListener('focus', () => {
+    if (resultGuideTrigger.matches(':focus-visible')) showResultGuide(true);
+  });
+  resultGuideTrigger.addEventListener('blur', () => {
+    guidePinned = false;
+    closeResultGuideAfterPointerLeaves();
+  });
+  resultGuideTrigger.addEventListener('click', () => {
+    guidePinned = !guidePinned;
+    showResultGuide(guidePinned);
+  });
+  resultGuide.addEventListener('pointerenter', () => clearTimeout(guideCloseTimer));
+  resultGuide.addEventListener('pointerleave', closeResultGuideAfterPointerLeaves);
+  document.addEventListener('click', event => {
+    if (!resultGuideTrigger.contains(event.target) && !resultGuide.contains(event.target)) {
+      guidePinned = false;
+      showResultGuide(false);
+    }
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !resultGuide.hidden) {
+      guidePinned = false;
+      showResultGuide(false);
+    }
+  });
 
   const types = [
     [], ['一般', '#aeb7a4'], ['格斗', '#ef8f83'], ['飞行', '#aab6fb'], ['毒', '#ce98e7'],
