@@ -143,9 +143,10 @@
     const fallback = $('artwork-fallback');
     const base = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/';
     const sources = [
+      ...([1, 25, 68, 133].includes(mon.id) ? ['./artwork/' + mon.id + '.png'] : []),
       base + 'other/official-artwork/' + mon.id + '.png',
+      'https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/other/official-artwork/' + mon.id + '.png',
       base + mon.id + '.png',
-      base + 'other/official-artwork/' + mon.dex + '.png',
     ];
     let index = 0;
     image.hidden = true;
@@ -157,6 +158,17 @@
       if (index < sources.length) image.src = sources[index];
     };
     image.src = sources[0];
+  }
+
+  function evolutionFamily(dex) {
+    let first = byId.get(dex);
+    if (!first) return [];
+    while (byId.has(first.prev)) first = byId.get(first.prev);
+    const members = [first];
+    for (const member of members) {
+      members.push(...member.next.map(id => byId.get(id)).filter(Boolean));
+    }
+    return members;
   }
 
   function renderProfile(mon) {
@@ -186,12 +198,12 @@
     ability.selectedIndex = mon.abilities.length ? 1 : 0;
     if (previousAbility && mon.abilities.some(([id]) => id === previousAbility)) ability.value = previousAbility;
 
-    const relatives = [mon.prev, mon.dex, ...mon.next].filter(id => byId.has(id));
+    const relatives = evolutionFamily(mon.dex);
     $('evolution-row').hidden = relatives.length < 2;
-    $('evolution').replaceChildren(...relatives.map(id => {
-      const link = node('a', '', byId.get(id).name);
-      link.href = route(id);
-      if (id === mon.dex) link.setAttribute('aria-current', 'page');
+    $('evolution').replaceChildren(...relatives.map(relative => {
+      const link = node('a', '', relative.name);
+      link.href = route(relative.id);
+      if (relative.dex === mon.dex) link.setAttribute('aria-current', 'page');
       return link;
     }));
     $('form-row').hidden = forms[mon.dex].length < 2;
