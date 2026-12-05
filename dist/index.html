@@ -28,16 +28,20 @@
         <label class="visually-hidden" for="search">搜索宝可梦</label>
         <div class="search-box">
           <i class="search-icon" aria-hidden="true"></i>
-          <input id="search" type="search" placeholder="搜索名称或图鉴编号" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="matches" aria-autocomplete="list">
-          <kbd aria-hidden="true">/</kbd>
+          <input id="search" type="search" placeholder="搜索名称或图鉴编号" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="matches" aria-autocomplete="list" aria-keyshortcuts="/">
+          <button id="search-toggle" class="search-toggle" type="button" tabindex="-1" aria-label="展开宝可梦列表" aria-controls="matches" aria-expanded="false"><span aria-hidden="true"></span></button>
         </div>
-        <div class="matches" id="matches" role="listbox" aria-label="宝可梦搜索结果" hidden></div>
-        <div class="shortcuts" aria-label="常用宝可梦">
-          <span>快速选择</span>
-          <a href="#/pokemon/1">妙蛙种子</a>
-          <a href="#/pokemon/25">皮卡丘</a>
-          <a href="#/pokemon/68">怪力</a>
-          <a href="#/pokemon/133">伊布</a>
+        <div class="search-menu" id="search-menu" hidden>
+          <div id="matches" role="listbox" aria-label="宝可梦列表"></div>
+          <p class="search-empty" id="search-empty" role="status" hidden>没有找到匹配的宝可梦。</p>
+        </div>
+        <div class="shortcuts" role="group" aria-labelledby="shortcuts-label">
+          <span id="shortcuts-label">对战热门</span>
+          <a href="#/pokemon/984">雄伟牙</a>
+          <a href="#/pokemon/1000">赛富豪</a>
+          <a href="#/pokemon/1005">轰鸣月</a>
+          <a href="#/pokemon/889">藏玛然特</a>
+          <a href="#/pokemon/983">仆刀将军</a>
         </div>
       </div>
     </div>

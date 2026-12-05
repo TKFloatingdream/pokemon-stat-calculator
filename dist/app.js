@@ -5,7 +5,10 @@
   const forms = Object.groupBy(pokemon, mon => mon.dex);
   const $ = id => document.getElementById(id);
   const search = $('search');
+  const searchToggle = $('search-toggle');
+  const searchMenu = $('search-menu');
   const matches = $('matches');
+  const shortcuts = [...document.querySelectorAll('.shortcuts a')];
   const level = $('level');
   const nature = $('nature');
   const ability = $('ability');
@@ -222,7 +225,7 @@
       rows[index].base.textContent = mon.stats[index];
       return line;
     }));
-    document.querySelectorAll('.shortcuts a').forEach(link => {
+    shortcuts.forEach(link => {
       if (link.hash === route(mon.id)) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
@@ -253,12 +256,15 @@
     mon,
     names: [mon.name, mon.zhHant, mon.en, mon.slug].filter(Boolean).map(normalize),
   }));
+  const popular = shortcuts.map(link => byId.get(Number(link.hash.split('/').at(-1))));
+  const browseOrder = [...new Set([...popular, ...pokemon])];
 
   function findMatches() {
     const query = normalize(search.value);
-    if (!query) { closeResults(); return; }
     const number = query.match(/^#?(\d+)$/)?.[1];
-    if (number) {
+    if (!query) {
+      results = browseOrder;
+    } else if (number) {
       const id = Number(number);
       results = forms[id] ?? (byId.has(id) ? [byId.get(id)] : []);
     } else {
@@ -272,20 +278,19 @@
         .sort((a, b) => a.rank - b.rank || Number(b.mon.default) - Number(a.mon.default))
         .map(result => result.mon);
     }
-    results = results.slice(0, 12);
-    matches.replaceChildren(...(results.length ? results.map((mon, index) => {
+    selectMatch(-1);
+    matches.replaceChildren(...results.map((mon, index) => {
       const choice = node('div', 'match');
       choice.id = 'match-' + index;
+      choice.dataset.index = String(index);
       choice.setAttribute('role', 'option');
       choice.setAttribute('aria-selected', 'false');
       choice.append(node('span', '', dexNumber(mon.dex)), node('strong', '', mon.name), node('small', '', mon.en));
-      choice.addEventListener('mousedown', event => event.preventDefault());
-      choice.addEventListener('click', () => choose(index));
       return choice;
-    }) : [node('div', 'search-empty', '没有找到匹配的宝可梦。')]));
-    matches.hidden = false;
-    search.setAttribute('aria-expanded', 'true');
-    selectMatch(-1);
+    }));
+    $('search-empty').hidden = results.length > 0;
+    toggleSearchMenu(true);
+    searchMenu.scrollTop = 0;
   }
 
   function selectMatch(index) {
@@ -301,11 +306,17 @@
     }
   }
 
+  function toggleSearchMenu(open) {
+    searchMenu.hidden = !open;
+    search.setAttribute('aria-expanded', String(open));
+    searchToggle.setAttribute('aria-expanded', String(open));
+    searchToggle.setAttribute('aria-label', open ? '收起宝可梦列表' : '展开宝可梦列表');
+  }
+
   function closeResults() {
     selectMatch(-1);
     results = [];
-    matches.hidden = true;
-    search.setAttribute('aria-expanded', 'false');
+    toggleSearchMenu(false);
   }
 
   function choose(index) {
@@ -318,17 +329,39 @@
 
   search.addEventListener('input', findMatches);
   search.addEventListener('focus', findMatches);
+  search.addEventListener('click', () => { if (searchMenu.hidden) findMatches(); });
   search.addEventListener('blur', closeResults);
+  searchToggle.addEventListener('mousedown', event => event.preventDefault());
+  searchToggle.addEventListener('click', () => {
+    if (!searchMenu.hidden) {
+      closeResults();
+      return;
+    }
+    search.focus();
+    if (searchMenu.hidden) findMatches();
+  });
+  matches.addEventListener('mousedown', event => {
+    if (event.target.closest('.match')) event.preventDefault();
+  });
+  matches.addEventListener('click', event => {
+    const choice = event.target.closest('.match');
+    if (choice) choose(Number(choice.dataset.index));
+  });
   search.addEventListener('keydown', event => {
     if (event.isComposing) return;
-    if (event.key === 'Escape') { closeResults(); return; }
-    if (!results.length) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeResults();
+      return;
+    }
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
+      if (searchMenu.hidden) findMatches();
+      if (!results.length) return;
       const offset = event.key === 'ArrowDown' ? 1 : -1;
       selectMatch(activeMatch === -1 && offset < 0 ? results.length - 1 : (activeMatch + offset + results.length) % results.length);
     }
-    if (event.key === 'Enter') {
+    if (event.key === 'Enter' && results.length) {
       event.preventDefault();
       choose(Math.max(0, activeMatch));
     }
