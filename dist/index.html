@@ -72,7 +72,7 @@
                     <th scope="col">能力</th><th scope="col">种族值</th><th scope="col">个体值</th><th scope="col">努力值</th>
                     <th class="panel-result-heading" scope="col" aria-labelledby="panel-result-title" aria-describedby="panel-stat-description">
                       <span id="panel-result-title">面板<span class="result-heading-ending">能力值</span></span>
-                      <button class="result-guide-trigger" id="result-guide-trigger" type="button" aria-label="查看面板和对战能力值说明" aria-controls="result-guide" aria-expanded="false">?</button>
+                      <button class="result-guide-trigger" id="result-guide-trigger" type="button" aria-label="查看能力值说明和计算公式" aria-controls="result-guide" aria-expanded="false">?</button>
                     </th>
                     <th scope="col" aria-describedby="battle-stat-description">对战<span class="result-heading-ending">能力值</span></th>
                   </tr>
@@ -80,17 +80,28 @@
                 <tbody id="stat-rows"></tbody>
               </table>
             </div>
-            <dl class="result-guide" id="result-guide" aria-label="能力值说明" hidden>
-              <div class="result-guide-panel">
-                <dt>面板能力值</dt>
-                <dd id="panel-stat-description">按种族值、等级、性格、个体值和努力值算出，对应游戏状态页的能力值。</dd>
-              </div>
-              <div class="result-guide-battle">
-                <dt>对战能力值</dt>
-                <dd id="battle-stat-description">在面板能力值的基础上，应用本站支持且已生效的道具、特性和异常状态后得到的数值。</dd>
-                <dd>例如面板攻击为 <strong>200</strong>，讲究头带生效后，对战攻击为 <strong>300</strong>。招式伤害另行结算。</dd>
-              </div>
-            </dl>
+            <div class="result-guide" id="result-guide" aria-label="能力值说明和计算公式" hidden>
+              <dl class="result-guide-terms">
+                <div class="result-guide-panel">
+                  <dt>面板能力值</dt>
+                  <dd id="panel-stat-description">按种族值、等级、性格、个体值和努力值算出，对应游戏状态页的能力值。</dd>
+                </div>
+                <div class="result-guide-battle">
+                  <dt>对战能力值</dt>
+                  <dd id="battle-stat-description">在面板能力值的基础上，应用本站支持且已生效的道具、特性和异常状态后得到的数值。</dd>
+                  <dd>例如面板攻击为 <strong>200</strong>，讲究头带生效后，对战攻击为 <strong>300</strong>。招式伤害另行结算。</dd>
+                </div>
+              </dl>
+              <details class="result-formula">
+                <summary>面板能力值计算公式</summary>
+                <dl class="formula-steps">
+                  <div><dt>先算中间值</dt><dd>⌊(2 × 种族值 + 个体值 + ⌊努力值 ÷ 4⌋) × 等级 ÷ 100⌋</dd></div>
+                  <div><dt>HP</dt><dd>中间值 + 等级 + 10</dd></div>
+                  <div><dt>其余五项</dt><dd>⌊(中间值 + 5) × 性格倍率⌋</dd></div>
+                </dl>
+                <p>⌊ ⌋ 表示向下取整。性格倍率上升为 1.1、无修正为 1、下降为 0.9。脱壳忍者的 HP 固定为 1。</p>
+              </details>
+            </div>
           </div>
           <div class="ev-footer">
             <div class="ev-caption"><span>努力值总计</span><strong id="ev-total">0 <small>/ 510</small></strong></div>
@@ -154,11 +165,12 @@
           </table>
         </div>
         <div class="profile-body">
+          <div class="base-total-line"><span>种族值总和</span><b id="base-total-bottom"></b></div>
           <div class="measurements">
             <div><span>身高</span><b id="height"></b></div>
             <div><span>体重</span><b id="weight"></b></div>
           </div>
-          <div class="profile-detail"><span>特性</span><div id="ability-list"></div></div>
+          <div class="profile-detail profile-ability"><span>特性</span><div id="ability-list"></div></div>
           <div class="profile-detail" id="form-row" hidden><label for="forms">形态</label><select id="forms"></select></div>
           <details class="profile-evolution" id="evolution-row" open hidden>
             <summary>进化路线</summary>

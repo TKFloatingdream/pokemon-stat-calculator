@@ -43,7 +43,7 @@
   function closeResultGuideAfterPointerLeaves() {
     clearTimeout(guideCloseTimer);
     guideCloseTimer = setTimeout(() => {
-      if (!guidePinned && !resultGuideTrigger.matches(':hover, :focus-visible') && !resultGuide.matches(':hover')) {
+      if (!guidePinned && !resultGuideTrigger.matches(':hover, :focus-visible') && !resultGuide.matches(':hover, :focus-within')) {
         showResultGuide(false);
       }
     }, 180);
@@ -66,6 +66,7 @@
   });
   resultGuide.addEventListener('pointerenter', () => clearTimeout(guideCloseTimer));
   resultGuide.addEventListener('pointerleave', closeResultGuideAfterPointerLeaves);
+  resultGuide.addEventListener('focusout', closeResultGuideAfterPointerLeaves);
   document.addEventListener('click', event => {
     if (!resultGuideTrigger.contains(event.target) && !resultGuide.contains(event.target)) {
       guidePinned = false;
@@ -75,6 +76,7 @@
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !resultGuide.hidden) {
       guidePinned = false;
+      if (resultGuide.contains(document.activeElement)) resultGuideTrigger.focus();
       showResultGuide(false);
     }
   });
@@ -382,7 +384,9 @@
     $('form-row').hidden = forms[mon.dex].length < 2;
     $('forms').replaceChildren(...forms[mon.dex].map(form => option(form.id, form.form || form.name)));
     $('forms').value = String(mon.id);
-    $('base-total').textContent = mon.stats.reduce((sum, value) => sum + value, 0);
+    const baseTotal = mon.stats.reduce((sum, value) => sum + value, 0);
+    $('base-total').textContent = baseTotal;
+    $('base-total-bottom').textContent = baseTotal;
     $('base-stats').replaceChildren(...stats.map(([, label, color], index) => {
       const line = node('tr');
       const title = node('th', '', label);
