@@ -40,41 +40,11 @@
 
     <div class="notice" id="route-notice" role="status" hidden></div>
     <div class="workspace" id="workspace" hidden>
-      <aside class="profile card" aria-label="宝可梦图鉴">
-        <div class="profile-top">
-          <div class="profile-index"><span>全国图鉴</span><b id="dex-number"></b></div>
-          <div class="image-stage">
-            <span class="image-backdrop" aria-hidden="true"></span>
-            <img id="artwork" alt="" width="215" height="215" hidden>
-            <span id="artwork-fallback" class="artwork-fallback" hidden aria-hidden="true"><i class="ball"></i></span>
-          </div>
-          <div class="profile-name">
-            <h2 id="pokemon-name"></h2>
-            <p id="pokemon-english"></p>
-            <div id="types" class="types"></div>
-          </div>
-        </div>
-        <div class="profile-body">
-          <div class="measurements">
-            <div><span>身高</span><b id="height"></b></div>
-            <div><span>体重</span><b id="weight"></b></div>
-          </div>
-          <div class="profile-detail"><span>特性</span><div id="ability-list"></div></div>
-          <div class="profile-detail" id="form-row" hidden><label for="forms">形态</label><select id="forms"></select></div>
-          <details class="profile-evolution" id="evolution-row" open hidden>
-            <summary>进化路线</summary>
-            <ul class="evolution-tree" id="evolution"></ul>
-          </details>
-          <div class="base-heading"><h3>种族值</h3><span>总和 <b id="base-total"></b></span></div>
-          <div class="base-stats" id="base-stats"></div>
-        </div>
-      </aside>
-
       <div class="calculator">
         <section class="card panel" aria-labelledby="training-title">
           <div class="panel-heading">
             <span class="section-icon sliders" aria-hidden="true"><i></i><i></i><i></i></span>
-            <div><h2 id="training-title">能力值计算</h2><p>调整等级、性格、个体值与努力值。</p></div>
+            <div><h2 id="training-title">能力值计算</h2><p id="calculator-pokemon"></p></div>
             <button id="reset" class="quiet-button" type="button">重置</button>
           </div>
           <div class="training-controls">
@@ -121,6 +91,35 @@
           <div class="effect-summary" id="effect-summary" role="status"></div>
         </section>
       </div>
+      <aside class="profile card" aria-label="宝可梦图鉴">
+        <div class="profile-top">
+          <div class="profile-index"><span>全国图鉴</span><b id="dex-number"></b></div>
+          <div class="image-stage">
+            <span class="image-backdrop" aria-hidden="true"></span>
+            <img id="artwork" alt="" width="215" height="215" hidden>
+            <span id="artwork-fallback" class="artwork-fallback" hidden aria-hidden="true"><i class="ball"></i></span>
+          </div>
+          <div class="profile-name">
+            <h2 id="pokemon-name"></h2>
+            <p id="pokemon-english"></p>
+            <div id="types" class="types"></div>
+          </div>
+        </div>
+        <div class="profile-body">
+          <div class="measurements">
+            <div><span>身高</span><b id="height"></b></div>
+            <div><span>体重</span><b id="weight"></b></div>
+          </div>
+          <div class="profile-detail"><span>特性</span><div id="ability-list"></div></div>
+          <div class="profile-detail" id="form-row" hidden><label for="forms">形态</label><select id="forms"></select></div>
+          <div class="base-heading"><h3>种族值</h3><span>总和 <b id="base-total"></b></span></div>
+          <div class="base-stats" id="base-stats"></div>
+          <details class="profile-evolution" id="evolution-row" open hidden>
+            <summary>进化路线</summary>
+            <ul class="evolution-tree" id="evolution"></ul>
+          </details>
+        </div>
+      </aside>
     </div>
   </main>
   <footer class="shell footer">

@@ -238,6 +238,7 @@
     document.title = mon.name + '｜宝可梦能力值计算器';
     $('dex-number').textContent = dexNumber(mon.dex);
     $('pokemon-name').textContent = mon.name;
+    $('calculator-pokemon').textContent = mon.name;
     $('pokemon-english').textContent = mon.en;
     $('height').textContent = mon.h ? mon.h / 10 + ' m' : '—';
     $('weight').textContent = mon.w ? mon.w / 10 + ' kg' : '—';
@@ -263,7 +264,9 @@
     const hasEvolution = Boolean(evolutions[linkedId] || preEvolutions.has(linkedId));
     $('evolution-row').hidden = !hasEvolution;
     const roots = hasEvolution ? [...new Set(evolutionRoots(linkedId))] : [];
-    $('evolution').replaceChildren(...roots.map(root => evolutionBranch(root, linkedId)));
+    const tree = $('evolution');
+    tree.replaceChildren(...roots.map(root => evolutionBranch(root, linkedId)));
+    tree.classList.toggle('evolution-linear', roots.length === 1 && !tree.querySelector('.evolution-branches'));
     $('form-row').hidden = forms[mon.dex].length < 2;
     $('forms').replaceChildren(...forms[mon.dex].map(form => option(form.id, form.form || form.name)));
     $('forms').value = String(mon.id);
