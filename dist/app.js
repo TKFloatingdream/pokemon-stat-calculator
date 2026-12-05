@@ -8,7 +8,6 @@
   const searchToggle = $('search-toggle');
   const searchMenu = $('search-menu');
   const matches = $('matches');
-  const shortcuts = [...document.querySelectorAll('.shortcuts a')];
   const level = $('level');
   const nature = $('nature');
   const ability = $('ability');
@@ -17,6 +16,7 @@
   let current;
   let results = [];
   let activeMatch = -1;
+  let exactMatch = -1;
 
   const types = [
     [], ['一般', '#aeb7a4'], ['格斗', '#ef8f83'], ['飞行', '#aab6fb'], ['毒', '#ce98e7'],
@@ -225,10 +225,6 @@
       rows[index].base.textContent = mon.stats[index];
       return line;
     }));
-    shortcuts.forEach(link => {
-      if (link.hash === route(mon.id)) link.setAttribute('aria-current', 'page');
-      else link.removeAttribute('aria-current');
-    });
     calculate();
   }
 
@@ -252,31 +248,22 @@
   function normalize(value) {
     return value.trim().toLowerCase().normalize('NFKC').replace(/[\s.·_'-]/g, '');
   }
-  const searchIndex = pokemon.map(mon => ({
-    mon,
-    names: [mon.name, mon.zhHant, mon.en, mon.slug].filter(Boolean).map(normalize),
-  }));
-  const popular = shortcuts.map(link => byId.get(Number(link.hash.split('/').at(-1))));
-  const browseOrder = [...new Set([...popular, ...pokemon])];
+  const searchNames = new Map(pokemon.map(mon => [
+    mon.id, [mon.name, mon.zhHant, mon.en, mon.slug].filter(Boolean).map(normalize),
+  ]));
 
   function findMatches() {
     const query = normalize(search.value);
     const number = query.match(/^#?(\d+)$/)?.[1];
+    exactMatch = -1;
     if (!query) {
-      results = browseOrder;
+      results = pokemon;
     } else if (number) {
       const id = Number(number);
       results = forms[id] ?? (byId.has(id) ? [byId.get(id)] : []);
     } else {
-      results = searchIndex
-        .map(({ mon, names }) => {
-          const rank = names.includes(query) ? 0 : names.some(name => name.startsWith(query)) ? 1
-            : names.some(name => name.includes(query)) ? 2 : 3;
-          return { mon, rank };
-        })
-        .filter(result => result.rank < 3)
-        .sort((a, b) => a.rank - b.rank || Number(b.mon.default) - Number(a.mon.default))
-        .map(result => result.mon);
+      results = pokemon.filter(mon => searchNames.get(mon.id).some(name => name.includes(query)));
+      exactMatch = results.findIndex(mon => searchNames.get(mon.id).includes(query));
     }
     selectMatch(-1);
     matches.replaceChildren(...results.map((mon, index) => {
@@ -363,7 +350,7 @@
     }
     if (event.key === 'Enter' && results.length) {
       event.preventDefault();
-      choose(Math.max(0, activeMatch));
+      choose(activeMatch >= 0 ? activeMatch : Math.max(0, exactMatch));
     }
   });
   document.addEventListener('keydown', event => {
