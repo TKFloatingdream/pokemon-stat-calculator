@@ -13,6 +13,13 @@ globalThis.StatCalculator = (() => {
   const statuses = {
     none: '无异常', poison: '中毒', toxic: '剧毒', burn: '灼伤', paralysis: '麻痹', sleep: '睡眠', freeze: '冰冻',
   };
+  const weathers = { none: '无天气', sun: '晴天', rain: '雨天', sand: '沙暴', snow: '雪天' };
+  const weatherMessages = {
+    sun: '火属性招式增强，水属性招式减弱。招式伤害另行结算。',
+    rain: '水属性招式增强，火属性招式减弱。招式伤害另行结算。',
+    sand: '特防加成适用于岩石属性宝可梦。',
+    snow: '防御加成适用于冰属性宝可梦。',
+  };
   const powerItems = {
     'power-weight': ['力量负重', 'HP'], 'power-bracer': ['力量护腕', '攻击'], 'power-belt': ['力量腰带', '防御'],
     'power-lens': ['力量镜', '特攻'], 'power-band': ['力量束带', '特防'], 'power-anklet': ['力量护踝', '速度'],
@@ -48,6 +55,12 @@ globalThis.StatCalculator = (() => {
     'pure-power': { mods: { atk: 2 } },
     hustle: { mods: { atk: 1.5 }, description: '物理招式的命中率也会降低。' },
     'gorilla-tactics': { mods: { atk: 1.5 } },
+    'swift-swim': { weather: 'rain', mods: { spe: 2 } },
+    chlorophyll: { weather: 'sun', mods: { spe: 2 } },
+    'sand-rush': { weather: 'sand', mods: { spe: 2 } },
+    'slush-rush': { weather: 'snow', mods: { spe: 2 } },
+    'solar-power': { weather: 'sun', mods: { spa: 1.5 }, description: '太阳之力在晴天回合结束时还会扣除部分 HP。' },
+    'orichalcum-pulse': { weather: 'sun', mods: { atk: 4 / 3 } },
   };
   const statNames = Object.fromEntries(stats.map(([key, name]) => [key, name]));
 
@@ -61,8 +74,9 @@ globalThis.StatCalculator = (() => {
     });
   }
 
-  function orbImmunity(mon, ability, status) {
+  function orbImmunity(mon, ability, status, weather) {
     if (ability === 'comatose' || ability === 'purifying-salt') return '特性免疫异常状态';
+    if (weather === 'sun' && ability === 'leaf-guard') return '晴天的「叶子防守」防止异常状态';
     if (status === 'toxic' && (mon.types.includes(4) || mon.types.includes(9))) return '毒属性或钢属性免疫剧毒宝珠';
     if (status === 'toxic' && ability === 'immunity') return '「免疫」特性防止中毒';
     if (status === 'burn' && mon.types.includes(10)) return '火属性免疫灼伤';
@@ -70,29 +84,44 @@ globalThis.StatCalculator = (() => {
     return '';
   }
 
-  function calculateBattle(mon, values, ability, itemId, selectedStatus) {
+  function calculateBattle(mon, values, ability, itemId, selectedStatus, selectedWeather = 'none') {
     const item = items[itemId];
     const abilityName = mon.abilities.find(([id]) => id === ability)?.[1] ?? ability;
     const notes = [];
     const modifiers = {};
     const sources = {};
+    const suppressesWeather = ['cloud-nine', 'air-lock'].includes(ability);
+    const weather = suppressesWeather ? 'none' : selectedWeather;
+    const defenseStat = weather === 'sand' && mon.types.includes(6) ? 'spd'
+      : weather === 'snow' && mon.types.includes(15) ? 'def' : '';
     let status = selectedStatus;
     let orbActivated = false;
 
     function apply(name, changes, source = name) {
       const effects = Object.entries(changes).map(([key, value]) => {
-        modifiers[key] = (modifiers[key] ?? 1) * value;
+        // The game chains modifiers in increments of 1/4096.
+        modifiers[key] = Math.round((modifiers[key] ?? 4096) * Math.round(value * 4096) / 4096);
         (sources[key] ??= []).push(source);
-        return statNames[key] + ' ×' + value;
+        return statNames[key] + (value === 4 / 3 ? ' 约 ×1.33' : ' ×' + value);
       });
       notes.push(name + ' · ' + effects.join('、'));
+    }
+
+    if (selectedWeather !== 'none' && suppressesWeather) {
+      notes.push(abilityName + ' · ' + weathers[selectedWeather] + '的效果被抑制。');
+    } else if (defenseStat) {
+      const source = weathers[weather] + (weather === 'sand' ? '（岩石属性）' : '（冰属性）');
+      sources[defenseStat] = [source];
+      notes.push(source + ' · ' + statNames[defenseStat] + ' ×1.5');
+    } else if (weather !== 'none') {
+      notes.push(weathers[weather] + ' · ' + weatherMessages[weather]);
     }
 
     if (item.orb) {
       if (status !== 'none') {
         notes.push(item.name + ' · 已有' + statuses[status] + '，保留当前异常。');
       } else {
-        const immunity = orbImmunity(mon, ability, item.orb);
+        const immunity = orbImmunity(mon, ability, item.orb, weather);
         if (immunity) {
           notes.push(item.name + ' · ' + immunity + '。');
         } else {
@@ -110,10 +139,19 @@ globalThis.StatCalculator = (() => {
       }
     }
     const effect = abilityEffects[ability];
-    if (effect && (!effect.status || status !== 'none')) {
-      const source = orbActivated && effect.status ? item.name + '触发' + abilityName : abilityName;
-      apply(abilityName, effect.mods, source);
+    if (effect && (!effect.status || status !== 'none') && (!effect.weather || effect.weather === weather)) {
+      const source = effect.weather ? weathers[weather] + '触发' + abilityName
+        : orbActivated && effect.status ? item.name + '触发' + abilityName : abilityName;
+      apply(effect.weather ? source : abilityName, effect.mods, source);
       if (effect.description) notes.push(effect.description);
+    }
+    if (ability === 'protosynthesis' && weather === 'sun') {
+      let best = 1;
+      for (let index = 2; index < stats.length; index++) {
+        if (values[index] > values[best]) best = index;
+      }
+      const [key] = stats[best];
+      apply(weathers[weather] + '触发' + abilityName, { [key]: key === 'spe' ? 1.5 : 1.3 });
     }
     const paralysisPenalty = status === 'paralysis' && ability !== 'quick-feet';
     if (status === 'paralysis') {
@@ -132,7 +170,8 @@ globalThis.StatCalculator = (() => {
     if (!notes.length) notes.push(status === 'none' ? '当前配置没有触发能力值修正。' : statuses[status] + ' · 当前配置没有触发能力值修正。');
 
     const adjusted = stats.map(([key], index) => {
-      const value = values[index] * (modifiers[key] ?? 1);
+      const base = key === defenseStat ? Math.ceil(values[index] * 1.5 - 0.5) : values[index];
+      const value = base * (modifiers[key] ?? 4096) / 4096;
       // Battle modifiers round to nearest, with halves rounded down.
       const rounded = Math.ceil(value - 0.5);
       return key === 'spe' && paralysisPenalty ? Math.floor(rounded / 2) : rounded;
@@ -140,5 +179,5 @@ globalThis.StatCalculator = (() => {
     return { adjusted, status, notes, sources };
   }
 
-  return { stats, natures, statuses, items, calculateStats, calculateBattle };
+  return { stats, natures, statuses, weathers, items, calculateStats, calculateBattle };
 })();

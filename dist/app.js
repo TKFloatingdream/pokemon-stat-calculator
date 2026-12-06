@@ -1,5 +1,5 @@
 (() => {
-  const { stats, natures, statuses, items, calculateStats, calculateBattle } = globalThis.StatCalculator;
+  const { stats, natures, statuses, weathers, items, calculateStats, calculateBattle } = globalThis.StatCalculator;
   const pokemon = globalThis.POKEDEX;
   const abilityDescriptions = globalThis.ABILITY_DESCRIPTIONS;
   const evolutions = globalThis.POKEMON_EVOLUTIONS;
@@ -25,6 +25,7 @@
   const abilityDescription = $('ability-description');
   const item = $('item');
   const status = $('status');
+  const weather = $('weather');
   const resultGuideTrigger = $('result-guide-trigger');
   const resultGuide = $('result-guide');
   let current;
@@ -153,13 +154,14 @@
   )));
   const refreshItemPicker = globalThis.installItemPicker(item, items);
   status.append(...Object.entries(statuses).map(([id, name]) => option(id, name)));
+  weather.append(...Object.entries(weathers).map(([id, name]) => option(id, name)));
   level.addEventListener('change', () => {
     customLevelField.hidden = level.value !== 'custom';
     if (!customLevelField.hidden) customLevel.focus();
     calculate();
   });
   customLevel.addEventListener('input', calculate);
-  [nature, ability, item, status].forEach(control => control.addEventListener('change', calculate));
+  [nature, ability, item, status, weather].forEach(control => control.addEventListener('change', calculate));
   $('forms').addEventListener('change', event => { window.location.hash = route(event.target.value); });
   $('reset').addEventListener('click', () => {
     level.value = '50';
@@ -170,6 +172,7 @@
     item.value = 'none';
     refreshItemPicker();
     status.value = 'none';
+    weather.value = 'none';
     rows.forEach(row => { row.iv.value = '31'; row.ev.value = '0'; });
     calculate();
   });
@@ -203,7 +206,7 @@
     $('ev-message').textContent = error || '单项上限 252';
 
     const values = error ? null : calculateStats(current.stats, ivs, evs, currentLevel, natures[nature.selectedIndex]);
-    const battle = values ? calculateBattle(current, values, ability.value, item.value, status.value) : null;
+    const battle = values ? calculateBattle(current, values, ability.value, item.value, status.value, weather.value) : null;
     rows.forEach((row, index) => {
       const raised = row.key === plus;
       const lowered = row.key === minus;

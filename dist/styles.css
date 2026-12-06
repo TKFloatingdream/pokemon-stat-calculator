@@ -82,7 +82,7 @@ button, select, summary { cursor: pointer; }
 .training-controls { grid-template-columns: 144px minmax(0, 1fr); align-items: start; }
 .level-control, .control { display: grid; gap: 6px; min-width: 0; }
 .control label { font-size: .875rem; font-weight: 600; }
-.battle-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 12px; }
+.battle-controls { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 12px; }
 .ability-description { grid-area: 2 / 1 / auto / -1; padding-inline-start: 10px; border-inline-start: 2px solid #a7b2c5; color: var(--ink); font-size: .9375rem; line-height: 1.6; overflow-wrap: anywhere; }
 select, .level-input, .stat-input { border: 1px solid var(--field-line); border-radius: 7px; background: var(--surface); }
 select, .level-input { min-height: 40px; }
@@ -281,6 +281,7 @@ select { width: 100%; appearance: none; padding: 6px 25px 6px 10px; font-size: .
 }
 
 @media (max-width: 760px) {
+  .battle-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .intro { grid-template-columns: 1fr; align-items: start; gap: 15px; padding-block: 24px 18px; }
   .workspace { grid-template-columns: 1fr; grid-template-areas: "calculator" "profile"; }
   .profile-top { grid-template-columns: minmax(0, 1fr) minmax(96px, 49%); }
